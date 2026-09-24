@@ -3,8 +3,13 @@
 {% block title %}Growth History & Charts - Child Nutrition Tracking System{% endblock %}
 
 {% block head %}
-<!-- Chart.js CDN -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<!-- Chart.js: Local with CDN Fallback -->
+<script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+<script>
+  if (typeof Chart === 'undefined') {
+    document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"><\/script>');
+  }
+</script>
 {% endblock %}
 
 {% block content %}

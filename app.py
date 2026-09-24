@@ -395,9 +395,23 @@ def growth_history():
     chart_bmis = []
 
     if selected_child:
-        records = GrowthRecord.query.filter_by(child_id=selected_child.id).order_by(GrowthRecord.record_date.asc()).all()
+        records = GrowthRecord.query.filter_by(child_id=selected_child.id).order_by(
+            GrowthRecord.record_date.asc(), GrowthRecord.id.asc()
+        ).all()
+        # Count records per date to avoid overlapping chart labels
+        date_counts = {}
         for r in records:
-            chart_labels.append(r.record_date.strftime('%Y-%m-%d'))
+            d = r.record_date.strftime('%Y-%m-%d')
+            date_counts[d] = date_counts.get(d, 0) + 1
+
+        seen_counts = {}
+        for r in records:
+            d = r.record_date.strftime('%Y-%m-%d')
+            if date_counts[d] > 1:
+                seen_counts[d] = seen_counts.get(d, 0) + 1
+                chart_labels.append(f"{d} (#{seen_counts[d]})")
+            else:
+                chart_labels.append(d)
             chart_heights.append(r.height)
             chart_weights.append(r.weight)
             chart_bmis.append(r.bmi)

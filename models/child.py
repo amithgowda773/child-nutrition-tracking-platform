@@ -24,7 +24,7 @@ class Child(db.Model):
         backref='child_profile',
         lazy=True,
         cascade='all, delete-orphan',
-        order_by='GrowthRecord.record_date.asc()'
+        order_by='(GrowthRecord.record_date.asc(), GrowthRecord.id.asc())'
     )
 
     @property
@@ -33,6 +33,9 @@ class Child(db.Model):
         if not self.date_of_birth:
             return "N/A"
         today = date.today()
+        if self.date_of_birth > today:
+            return "Newborn"
+
         years = today.year - self.date_of_birth.year
         months = today.month - self.date_of_birth.month
         days = today.day - self.date_of_birth.day
@@ -54,7 +57,7 @@ class Child(db.Model):
     def latest_growth(self):
         """Get the most recent growth record for this child."""
         if self.growth_records:
-            return sorted(self.growth_records, key=lambda r: r.record_date, reverse=True)[0]
+            return sorted(self.growth_records, key=lambda r: (r.record_date, r.id), reverse=True)[0]
         return None
 
     def __repr__(self):
