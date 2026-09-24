@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}Growth History & Charts - Child Nutrition Tracking System{% endblock %}
+
+{% block head %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Growth History</li>
+        </ol>
+      </nav>
+      <h2 class="fw-bold mb-0">Child Growth History & Analysis</h2>
+      <p class="text-muted small mb-0">Track height, weight, and Body Mass Index (BMI) progressions over time</p>
+    </div>
+
+    <!-- Child Selection Dropdown -->
+    {% if children %}
+      <div class="d-flex align-items-center gap-2">
+        <label for="childSelect" class="fw-semibold text-nowrap small text-muted">Select Child:</label>
+        <select id="childSelect" class="form-select form-select-sm" style="min-width: 200px;" onchange="location = this.value;">
+          {% for c in children %}
+            <option value="{{ url_for('growth_history', child_id=c.id) }}" {% if selected_child and selected_child.id == c.id %}selected{% endif %}>
+              {{ c.child_name }} ({{ c.age }})
+            </option>
+          {% endfor %}
+        </select>
+        {% if selected_child %}
+          <a href="{{ url_for('add_growth', child_id=selected_child.id) }}" class="btn btn-sm btn-primary text-nowrap">
+            <i class="bi bi-plus-circle me-1"></i> Add Record
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  {% if not children %}
+    <!-- No Children State -->
+    <div class="card card-custom p-5 text-center">
+      <div class="stat-icon stat-icon-teal mx-auto mb-3">
+        <i class="bi bi-person-plus"></i>
+      </div>
+      <h4 class="fw-bold">No Children Registered</h4>
+      <p class="text-muted small mb-3">Register a child profile first before viewing growth history charts.</p>
+      <div>
+        <a href="{{ url_for('add_child') }}" class="btn btn-primary">Register Child</a>
+      </div>
+    </div>
+
+  {% elif selected_child %}
+    <!-- Child Overview Header Card -->
+    <div class="card card-custom p-4 mb-4">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="stat-icon stat-icon-teal">
+            <i class="bi bi-person-badge"></i>
+          </div>
+          <div>
+            <h4 class="fw-bold mb-0 text-dark">{{ selected_child.child_name }}</h4>
+            <span class="text-muted small">
+              {{ selected_child.gender }} • Born {{ selected_child.date_of_birth.strftime('%b %d, %Y') }} (Age: {{ selected_child.age }})
+            </span>
+          </div>
+        </div>
+
+        <!-- Quick Summary Stats -->
+        {% if records %}
+          {% set latest = records[-1] %}
+          <div class="d-flex gap-3 text-center">
+            <div class="bg-light px-3 py-2 rounded border">
+              <small class="text-muted d-block">Current Height</small>
+              <strong class="text-dark">{{ latest.height }} cm</strong>
+            </div>
+            <div class="bg-light px-3 py-2 rounded border">
+              <small class="text-muted d-block">Current Weight</small>
+              <strong class="text-dark">{{ latest.weight }} kg</strong>
+            </div>
+            <div class="bg-light px-3 py-2 rounded border">
+              <small class="text-muted d-block">Current BMI</small>
+              <span class="badge {{ latest.bmi_badge_class }}">{{ latest.bmi }} ({{ latest.bmi_category }})</span>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if records %}
+      <!-- Growth Chart Section (Chart.js) -->
+      <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+          <div class="card card-custom p-4 shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0">
+                <i class="bi bi-graph-up text-primary me-2"></i>Growth Trajectory (Height & Weight)
+              </h5>
+              <span class="badge bg-light text-muted border">Chart.js Visualization</span>
+            </div>
+            <div style="position: relative; min-height: 320px; width: 100%;">
+              <canvas id="growthChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card card-custom p-4 shadow-sm h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0">
+                <i class="bi bi-activity text-success me-2"></i>BMI Trend
+              </h5>
+              <span class="badge bg-light text-muted border">kg/m²</span>
+            </div>
+            <div style="position: relative; min-height: 320px; width: 100%;">
+              <canvas id="bmiChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Growth History Log Table -->
+      <div class="card card-custom shadow-sm mb-4">
+        <div class="card-header-clean d-flex justify-content-between align-items-center">
+          <h5 class="fw-bold mb-0">Detailed Measurement Logs</h5>
+          <span class="text-muted small">Total records: {{ records|length }}</span>
+        </div>
+
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Record Date</th>
+                  <th>Height (cm)</th>
+                  <th>Weight (kg)</th>
+                  <th>Computed BMI</th>
+                  <th>Clinical Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in records|reverse %}
+                  <tr>
+                    <td class="fw-semibold">
+                      <i class="bi bi-calendar-event me-2 text-muted"></i>{{ r.record_date.strftime('%b %d, %Y') }}
+                    </td>
+                    <td>{{ r.height }} cm</td>
+                    <td>{{ r.weight }} kg</td>
+                    <td class="fw-bold text-primary">{{ r.bmi }}</td>
+                    <td>
+                      <span class="badge {{ r.bmi_badge_class }}">{{ r.bmi_category }}</span>
+                    </td>
+                    <td class="text-end">
+                      <div class="btn-group btn-group-sm">
+                        <a href="{{ url_for('edit_growth', id=r.id) }}" class="btn btn-outline-secondary" title="Edit Record">
+                          <i class="bi bi-pencil"></i>
+                        </a>
+                        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteRecordModal{{ r.id }}" title="Delete Record">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </div>
+
+                      <!-- Delete Record Confirmation Modal -->
+                      <div class="modal fade" id="deleteRecordModal{{ r.id }}" tabindex="-1" aria-labelledby="delModalLabel{{ r.id }}" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                          <div class="modal-content text-start">
+                            <div class="modal-header border-0 pb-0">
+                              <h5 class="modal-title fw-bold text-danger" id="delModalLabel{{ r.id }}">Delete Growth Record</h5>
+                              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body py-3">
+                              Are you sure you want to delete the measurement recorded on <strong>{{ r.record_date.strftime('%b %d, %Y') }}</strong> ({{ r.height }} cm, {{ r.weight }} kg)?
+                            </div>
+                            <div class="modal-footer border-0 pt-0">
+                              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                              <form method="POST" action="{{ url_for('delete_growth', id=r.id) }}" class="d-inline">
+                                <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                              </form>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    {% else %}
+      <!-- No records for this child -->
+      <div class="card card-custom p-5 text-center">
+        <div class="stat-icon stat-icon-blue mx-auto mb-3">
+          <i class="bi bi-clipboard2-plus"></i>
+        </div>
+        <h4 class="fw-bold">No Growth Records Found for {{ selected_child.child_name }}</h4>
+        <p class="text-muted small mb-3">Add the first height and weight log to generate growth charts and BMI analysis.</p>
+        <div>
+          <a href="{{ url_for('add_growth', child_id=selected_child.id) }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i> Add Growth Record
+          </a>
+        </div>
+      </div>
+    {% endif %}
+
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if records %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Dates formatted for chart labels
+    const chartLabels = {{ chart_labels | tojson }};
+    const heightData = {{ chart_heights | tojson }};
+    const weightData = {{ chart_weights | tojson }};
+    const bmiData = {{ chart_bmis | tojson }};
+
+    // 1. Dual-Axis Chart: Height and Weight
+    const ctxGrowth = document.getElementById('growthChart').getContext('2d');
+    new Chart(ctxGrowth, {
+      type: 'line',
+      data: {
+        labels: chartLabels,
+        datasets: [
+          {
+            label: 'Height (cm)',
+            data: heightData,
+            borderColor: '#0d9488',
+            backgroundColor: 'rgba(13, 148, 136, 0.1)',
+            borderWidth: 3,
+            tension: 0.3,
+            fill: true,
+            yAxisID: 'yHeight',
+            pointRadius: 5,
+            pointHoverRadius: 7
+          },
+          {
+            label: 'Weight (kg)',
+            data: weightData,
+            borderColor: '#0284c7',
+            backgroundColor: 'rgba(2, 132, 199, 0.1)',
+            borderWidth: 3,
+            tension: 0.3,
+            fill: true,
+            yAxisID: 'yWeight',
+            pointRadius: 5,
+            pointHoverRadius: 7
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              font: { family: "'Outfit', sans-serif", weight: '500' }
+            }
+          },
+          tooltip: {
+            padding: 10
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false }
+          },
+          yHeight: {
+            type: 'linear',
+            display: true,
+            position: 'left',
+            title: {
+              display: true,
+              text: 'Height (cm)',
+              color: '#0d9488'
+            },
+            grid: { color: 'rgba(0,0,0,0.05)' }
+          },
+          yWeight: {
+            type: 'linear',
+            display: true,
+            position: 'right',
+            title: {
+              display: true,
+              text: 'Weight (kg)',
+              color: '#0284c7'
+            },
+            grid: { drawOnChartArea: false }
+          }
+        }
+      }
+    });
+
+    // 2. Single-Axis Chart: BMI Progression
+    const ctxBmi = document.getElementById('bmiChart').getContext('2d');
+    new Chart(ctxBmi, {
+      type: 'line',
+      data: {
+        labels: chartLabels,
+        datasets: [{
+          label: 'BMI (kg/m²)',
+          data: bmiData,
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16, 185, 129, 0.15)',
+          borderWidth: 3,
+          tension: 0.3,
+          fill: true,
+          pointRadius: 5,
+          pointHoverRadius: 7
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              font: { family: "'Outfit', sans-serif", weight: '500' }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false }
+          },
+          y: {
+            title: {
+              display: true,
+              text: 'BMI'
+            },
+            grid: { color: 'rgba(0,0,0,0.05)' }
+          }
+        }
+      }
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}

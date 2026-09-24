@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Child Nutrition Tracking System - Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center gy-4">
+      <div class="col-lg-7">
+        <span class="hero-badge">
+          <i class="bi bi-shield-check"></i> Pediatric Health & Nutrition Monitoring
+        </span>
+        <h1 class="display-5 fw-bold text-dark mb-3">
+          Smart, Reliable Tracking for Your Child's Healthy Growth
+        </h1>
+        <p class="lead text-secondary mb-4">
+          The <strong>Child Nutrition Tracking System</strong> empowers parents and guardians to easily manage child profiles, log height and weight measurements, calculate Body Mass Index (BMI), and visualize healthy growth trends over time.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3">
+          {% if session.get('user_id') %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">
+              <i class="bi bi-speedometer2 me-2"></i> Go to Parent Dashboard
+            </a>
+            <a href="{{ url_for('add_growth') }}" class="btn btn-outline-primary btn-lg">
+              <i class="bi bi-plus-circle me-2"></i> Record Growth Data
+            </a>
+          {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+              <i class="bi bi-person-plus-fill me-2"></i> Get Started (Register Free)
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">
+              <i class="bi bi-box-arrow-in-right me-2"></i> Parent Login
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card card-custom border-0 shadow-lg p-4 bg-white">
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="stat-icon stat-icon-teal">
+              <i class="bi bi-clipboard2-pulse"></i>
+            </div>
+            <div>
+              <h5 class="fw-bold mb-0">Growth Vital Checks</h5>
+              <small class="text-muted">Standardized pediatric tracking</small>
+            </div>
+          </div>
+
+          <ul class="list-unstyled mb-4">
+            <li class="d-flex align-items-start gap-3 mb-3">
+              <i class="bi bi-check-circle-fill text-success fs-5"></i>
+              <div>
+                <strong>Secure Parent Account</strong>
+                <p class="text-muted small mb-0">Protected session with encrypted credentials.</p>
+              </div>
+            </li>
+            <li class="d-flex align-items-start gap-3 mb-3">
+              <i class="bi bi-check-circle-fill text-success fs-5"></i>
+              <div>
+                <strong>Child Profile Management</strong>
+                <p class="text-muted small mb-0">Record DOB, gender, guardian details, and contact info.</p>
+              </div>
+            </li>
+            <li class="d-flex align-items-start gap-3 mb-3">
+              <i class="bi bi-check-circle-fill text-success fs-5"></i>
+              <div>
+                <strong>Automated BMI Calculation</strong>
+                <p class="text-muted small mb-0">Instant metric calculation with clinical status classification.</p>
+              </div>
+            </li>
+            <li class="d-flex align-items-start gap-3">
+              <i class="bi bi-check-circle-fill text-success fs-5"></i>
+              <div>
+                <strong>Interactive Growth History</strong>
+                <p class="text-muted small mb-0">Visual Chart.js trends for height, weight, and development.</p>
+              </div>
+            </li>
+          </ul>
+
+          <div class="bg-light p-3 rounded-3 text-center border">
+            <small class="text-muted">Designed for Review 2 • University Mini Project Evaluation</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Overview -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Key Project Modules</h2>
+      <p class="text-muted">Everything required to systematically monitor basic child growth indicators</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card card-custom h-100 p-4">
+          <div class="stat-icon stat-icon-teal mb-3">
+            <i class="bi bi-people-fill"></i>
+          </div>
+          <h5 class="fw-bold">Child Profile Registry</h5>
+          <p class="text-muted">
+            Add, update, and manage detailed profiles for each child in your care, including birth date, gender, and family contact details.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card card-custom h-100 p-4">
+          <div class="stat-icon stat-icon-blue mb-3">
+            <i class="bi bi-rulers"></i>
+          </div>
+          <h5 class="fw-bold">Growth & BMI Logs</h5>
+          <p class="text-muted">
+            Track height in centimeters and weight in kilograms over time. The system automatically computes and categorizes BMI.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card card-custom h-100 p-4">
+          <div class="stat-icon stat-icon-amber mb-3">
+            <i class="bi bi-graph-up-arrow"></i>
+          </div>
+          <h5 class="fw-bold">Visual Progress Charts</h5>
+          <p class="text-muted">
+            Interactive, responsive charts powered by Chart.js clearly present the growth trajectory across every milestone checkup.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

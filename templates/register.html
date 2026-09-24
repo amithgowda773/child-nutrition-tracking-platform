@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Child Nutrition Tracking System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+      <div class="card card-custom p-4 p-md-5 shadow">
+        <div class="text-center mb-4">
+          <div class="stat-icon stat-icon-teal mx-auto mb-3">
+            <i class="bi bi-person-plus-fill"></i>
+          </div>
+          <h3 class="fw-bold">Create Account</h3>
+          <p class="text-muted small">Register as a parent or guardian to start tracking</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('register') }}" novalidate>
+          <!-- Full Name -->
+          <div class="mb-3">
+            <label for="name" class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+              <input type="text" class="form-control" id="name" name="name" placeholder="e.g. John Doe" value="{{ name if name else '' }}" required autofocus>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="mb-3">
+            <label for="email" class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+              <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" value="{{ email if email else '' }}" required>
+            </div>
+          </div>
+
+          <!-- Phone Number -->
+          <div class="mb-3">
+            <label for="phone" class="form-label fw-semibold">Phone Number <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-telephone"></i></span>
+              <input type="tel" class="form-control" id="phone" name="phone" placeholder="e.g. +1 555-0199" value="{{ phone if phone else '' }}" required>
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="mb-3">
+            <label for="password" class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+              <input type="password" class="form-control" id="password" name="password" placeholder="At least 6 characters" required>
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="mb-4">
+            <label for="confirm_password" class="form-label fw-semibold">Confirm Password <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-shield-lock"></i></span>
+              <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+            <i class="bi bi-check2-circle me-1"></i> Register Account
+          </button>
+        </form>
+
+        <div class="text-center mt-3 pt-3 border-top">
+          <p class="text-muted small mb-0">
+            Already have an account? <a href="{{ url_for('login') }}" class="text-primary fw-semibold">Sign in here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

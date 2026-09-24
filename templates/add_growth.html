@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Add Growth Record - Child Nutrition Tracking System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('growth_history') }}">Growth History</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Add Growth Record</li>
+        </ol>
+      </nav>
+
+      <div class="card card-custom shadow-sm p-4 p-md-5">
+        <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+          <div class="stat-icon stat-icon-blue">
+            <i class="bi bi-plus-circle-fill"></i>
+          </div>
+          <div>
+            <h3 class="fw-bold mb-0">Record Growth Measurement</h3>
+            <p class="text-muted small mb-0">Enter height and weight to calculate BMI and track growth</p>
+          </div>
+        </div>
+
+        {% if children %}
+          <form method="POST" action="{{ url_for('add_growth') }}" novalidate>
+            <div class="row g-3">
+              <!-- Select Child -->
+              <div class="col-md-12">
+                <label for="child_id" class="form-label fw-semibold">Select Child <span class="text-danger">*</span></label>
+                <select class="form-select" id="child_id" name="child_id" required>
+                  {% for c in children %}
+                    <option value="{{ c.id }}" {% if selected_child_id|string == c.id|string %}selected{% endif %}>
+                      {{ c.child_name }} ({{ c.gender }}, {{ c.age }})
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <!-- Measurement Date -->
+              <div class="col-md-12">
+                <label for="record_date" class="form-label fw-semibold">Measurement Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" id="record_date" name="record_date" value="{{ today_date }}" required>
+              </div>
+
+              <!-- Height in cm -->
+              <div class="col-md-6">
+                <label for="height" class="form-label fw-semibold">Height (cm) <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <input type="number" step="0.1" min="10" max="250" class="form-control" id="height" name="height" placeholder="e.g. 105.5" required>
+                  <span class="input-group-text">cm</span>
+                </div>
+                <small class="text-muted">Enter standing height in centimeters</small>
+              </div>
+
+              <!-- Weight in kg -->
+              <div class="col-md-6">
+                <label for="weight" class="form-label fw-semibold">Weight (kg) <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <input type="number" step="0.1" min="1" max="200" class="form-control" id="weight" name="weight" placeholder="e.g. 18.2" required>
+                  <span class="input-group-text">kg</span>
+                </div>
+                <small class="text-muted">Enter body weight in kilograms</small>
+              </div>
+
+              <!-- Real-time Computed BMI Preview Box -->
+              <div class="col-md-12">
+                <div class="bg-light p-3 rounded-3 border d-flex justify-content-between align-items-center">
+                  <div>
+                    <span class="text-muted small text-uppercase fw-semibold d-block">Computed BMI Preview:</span>
+                    <span class="fs-4 fw-bold text-primary" id="bmi_preview">--</span>
+                    <small class="text-muted ms-1">kg/m²</small>
+                  </div>
+                  <div>
+                    <span id="bmi_badge" class="badge" style="display: none;"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+              <a href="{{ url_for('growth_history') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+              <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-check2-circle me-1"></i> Save Growth Record
+              </button>
+            </div>
+          </form>
+        {% else %}
+          <div class="text-center py-4">
+            <div class="stat-icon stat-icon-amber mx-auto mb-3">
+              <i class="bi bi-exclamation-circle"></i>
+            </div>
+            <h5 class="fw-bold">No Child Registered Yet</h5>
+            <p class="text-muted small mb-3">You must register a child profile before logging height and weight records.</p>
+            <a href="{{ url_for('add_child') }}" class="btn btn-primary">
+              <i class="bi bi-person-plus-fill me-1"></i> Register a Child First
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Growth Record - Child Nutrition Tracking System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+          <li class="breadcrumb-item"><a href="{{ url_for('growth_history', child_id=child.id) }}">Growth History</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Edit Record</li>
+        </ol>
+      </nav>
+
+      <div class="card card-custom shadow-sm p-4 p-md-5">
+        <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+          <div class="stat-icon stat-icon-blue">
+            <i class="bi bi-pencil-square"></i>
+          </div>
+          <div>
+            <h3 class="fw-bold mb-0">Edit Growth Measurement</h3>
+            <p class="text-muted small mb-0">Updating measurement for <strong>{{ child.child_name }}</strong></p>
+          </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('edit_growth', id=record.id) }}" novalidate>
+          <div class="row g-3">
+            <!-- Child Info (Readonly Display) -->
+            <div class="col-md-12">
+              <label class="form-label fw-semibold">Child</label>
+              <input type="text" class="form-control bg-light" value="{{ child.child_name }} ({{ child.gender }}, {{ child.age }})" disabled>
+            </div>
+
+            <!-- Date -->
+            <div class="col-md-12">
+              <label for="record_date" class="form-label fw-semibold">Measurement Date <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" id="record_date" name="record_date" value="{{ record.record_date.strftime('%Y-%m-%d') }}" required>
+            </div>
+
+            <!-- Height -->
+            <div class="col-md-6">
+              <label for="height" class="form-label fw-semibold">Height (cm) <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="number" step="0.1" min="10" max="250" class="form-control" id="height" name="height" value="{{ record.height }}" required>
+                <span class="input-group-text">cm</span>
+              </div>
+            </div>
+
+            <!-- Weight -->
+            <div class="col-md-6">
+              <label for="weight" class="form-label fw-semibold">Weight (kg) <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="number" step="0.1" min="1" max="200" class="form-control" id="weight" name="weight" value="{{ record.weight }}" required>
+                <span class="input-group-text">kg</span>
+              </div>
+            </div>
+
+            <!-- Live Computed BMI Preview -->
+            <div class="col-md-12">
+              <div class="bg-light p-3 rounded-3 border d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="text-muted small text-uppercase fw-semibold d-block">Recalculated BMI Preview:</span>
+                  <span class="fs-4 fw-bold text-primary" id="bmi_preview">{{ record.bmi }}</span>
+                  <small class="text-muted ms-1">kg/m²</small>
+                </div>
+                <div>
+                  <span id="bmi_badge" class="badge {{ record.bmi_badge_class }}">{{ record.bmi_category }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <a href="{{ url_for('growth_history', child_id=child.id) }}" class="btn btn-outline-secondary px-4">Cancel</a>
+            <button type="submit" class="btn btn-primary px-4">
+              <i class="bi bi-save me-1"></i> Update Record
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

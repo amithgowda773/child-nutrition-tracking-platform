@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Child Profiles - Child Nutrition Tracking System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Children</li>
+        </ol>
+      </nav>
+      <h2 class="fw-bold mb-0">Managed Children Profiles</h2>
+      <p class="text-muted small mb-0">Manage registered children profiles and review their growth status</p>
+    </div>
+    <div>
+      <a href="{{ url_for('add_child') }}" class="btn btn-primary">
+        <i class="bi bi-person-plus-fill me-1"></i> Register New Child
+      </a>
+    </div>
+  </div>
+
+  {% if children %}
+    <div class="row g-4">
+      {% for child in children %}
+        {% set latest = child.latest_growth %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card card-custom h-100 shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
+              <!-- Top row: Avatar & Name -->
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="stat-icon {% if child.gender == 'Female' %}stat-icon-blue{% else %}stat-icon-teal{% endif %}">
+                  <i class="bi bi-person-heart"></i>
+                </div>
+                <div>
+                  <h5 class="fw-bold mb-0 text-dark">{{ child.child_name }}</h5>
+                  <span class="badge bg-light text-dark border">{{ child.gender }} • {{ child.age }}</span>
+                </div>
+              </div>
+
+              <!-- Profile Details -->
+              <ul class="list-unstyled small text-muted mb-3 flex-grow-1">
+                <li class="mb-1">
+                  <strong class="text-dark"><i class="bi bi-calendar3 me-1"></i> DOB:</strong> {{ child.date_of_birth.strftime('%b %d, %Y') }}
+                </li>
+                <li class="mb-1">
+                  <strong class="text-dark"><i class="bi bi-shield-person me-1"></i> Guardian:</strong> {{ child.parent_name }}
+                </li>
+                <li class="mb-1">
+                  <strong class="text-dark"><i class="bi bi-telephone me-1"></i> Phone:</strong> {{ child.phone }}
+                </li>
+                <li class="mb-1">
+                  <strong class="text-dark"><i class="bi bi-geo-alt me-1"></i> Address:</strong> {{ child.address }}
+                </li>
+              </ul>
+
+              <!-- Latest Growth Metric Snapshot -->
+              <div class="bg-light p-3 rounded-3 mb-3 border">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <small class="text-uppercase fw-semibold text-muted">Latest Growth Check</small>
+                  {% if latest %}
+                    <span class="badge {{ latest.bmi_badge_class }}">{{ latest.bmi_category }}</span>
+                  {% endif %}
+                </div>
+                {% if latest %}
+                  <div class="d-flex justify-content-around text-center mt-2">
+                    <div>
+                      <small class="text-muted d-block">Height</small>
+                      <strong class="text-dark">{{ latest.height }} cm</strong>
+                    </div>
+                    <div class="border-start ps-3">
+                      <small class="text-muted d-block">Weight</small>
+                      <strong class="text-dark">{{ latest.weight }} kg</strong>
+                    </div>
+                    <div class="border-start ps-3">
+                      <small class="text-muted d-block">BMI</small>
+                      <strong class="text-primary">{{ latest.bmi }}</strong>
+                    </div>
+                  </div>
+                {% else %}
+                  <p class="text-muted small mb-0 text-center py-1">No growth measurements logged yet.</p>
+                {% endif %}
+              </div>
+
+              <!-- Card Action Buttons -->
+              <div class="d-flex gap-2 pt-2 border-top">
+                <a href="{{ url_for('add_growth', child_id=child.id) }}" class="btn btn-sm btn-primary flex-fill" title="Record Growth">
+                  <i class="bi bi-plus-circle me-1"></i> Record
+                </a>
+                <a href="{{ url_for('growth_history', child_id=child.id) }}" class="btn btn-sm btn-outline-primary" title="View Chart History">
+                  <i class="bi bi-graph-up"></i>
+                </a>
+                <a href="{{ url_for('edit_child', id=child.id) }}" class="btn btn-sm btn-outline-secondary" title="Edit Profile">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteChildModal{{ child.id }}" title="Delete Child">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div class="modal fade" id="deleteChildModal{{ child.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ child.id }}" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-danger" id="deleteModalLabel{{ child.id }}">
+                  <i class="bi bi-exclamation-triangle-fill me-2"></i> Confirm Profile Deletion
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body py-3">
+                <p class="mb-2">Are you sure you want to delete the profile for <strong>{{ child.child_name }}</strong>?</p>
+                <div class="alert alert-warning small mb-0">
+                  <i class="bi bi-info-circle me-1"></i>
+                  <strong>Warning:</strong> All associated growth records and BMI history for this child will also be permanently deleted.
+                </div>
+              </div>
+              <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <form method="POST" action="{{ url_for('delete_child', id=child.id) }}" class="d-inline">
+                  <button type="submit" class="btn btn-danger">Yes, Delete Profile</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card card-custom p-5 text-center">
+      <div class="stat-icon stat-icon-teal mx-auto mb-3">
+        <i class="bi bi-person-x"></i>
+      </div>
+      <h4 class="fw-bold">No Child Profiles Found</h4>
+      <p class="text-muted small mb-4">You have not registered any children under your parent account yet.</p>
+      <div>
+        <a href="{{ url_for('add_child') }}" class="btn btn-primary px-4 py-2">
+          <i class="bi bi-person-plus-fill me-1"></i> Add Your First Child
+        </a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
